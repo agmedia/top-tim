@@ -303,14 +303,6 @@ class Checkout extends Component
     }
 
 
-    public function reviewOrder()
-    {
-        $this->validate($this->payment_rules);
-        $this->selectPayment($this->payment);
-
-        return redirect()->route('pregled');
-    }
-
     /**
      * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
      */

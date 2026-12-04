@@ -62,6 +62,31 @@ class CheckoutController extends FrontBaseController
     }
 
 
+    public function choosePayment(Request $request)
+    {
+        if (!CheckoutSession::hasAddress() || !CheckoutSession::hasShipping()) {
+            return redirect()->route('naplata', ['step' => 'podaci']);
+        }
+
+        $cart = $this->shoppingCart()->get();
+        if ($this->cartIsEmpty($cart)) {
+            return redirect()->route('kosarica');
+        }
+
+        $selection = $request->input('payment');
+        $available = app(CheckoutMethodResolver::class)->payments(
+            (string) (CheckoutSession::getAddress()['state'] ?? ''), (string) CheckoutSession::getShipping(), $cart
+        );
+        if (!is_string($selection) || !$available->contains('code', $selection)) {
+            return redirect()->route('naplata', ['step' => 'placanje'])
+                ->withErrors(['payment' => __('front/cart.nacin_placanja_obavezan')]);
+        }
+
+        CheckoutSession::setPayment($selection);
+        return redirect()->route('pregled');
+    }
+
+
     /**
      * @param Request $request
      *
