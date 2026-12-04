@@ -3,6 +3,8 @@
 namespace App\Models\Front\Checkout\Payment;
 
 use App\Models\Back\Orders\Order;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
@@ -44,7 +46,7 @@ class Bank
     {
         $data['order_id'] = $this->order->id;
 
-        $pozivnabroj = $this->order->id . '-' . date("ym");
+        $pozivnabroj = $this->order->id . '-' . $this->order->created_at->format('ym');
 
         $total = str_replace(',', '', number_format($this->order->total, 2, ',', ''));
 
@@ -83,7 +85,7 @@ class Bank
                             'name'      => 'Top Tim d.o.o.',
                             'street'    => 'Put Gvozdenova 283',
                             'place'     => '22000 Šibenik ',
-                            'iban'      => 'HR7023900011101520911',
+                            'iban'      => config('storefront.bank.iban'),
                             'model'     => '00',
                             'reference' => $pozivnabroj,
                         ),
@@ -92,30 +94,20 @@ class Bank
                 ),
         );
 
-        $ch = curl_init($this->barcode_url);
-
-        # Setting our options
-        curl_setopt($ch, CURLOPT_POST, 1);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($hubstring));
-        curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 20);
-        # Get the response
-
-        $response = curl_exec($ch);
-        curl_close($ch);
-
-        $response = base64_encode($response);
-
-        $data['uplatnica'] = $response;
-        $scimg             = 'data:image/png;base64,' . $response;
-        list($type, $scimg) = explode(';', $scimg);
-        list(, $scimg) = explode(',', $scimg);
-        $scimg = base64_decode($scimg);
-
         $path = $this->order->id . '.jpg';
+        try {
+            $response = Http::connectTimeout(2)->timeout(5)->post($this->barcode_url, $hubstring);
+            $image = $response->successful() ? $response->body() : '';
+        } catch (ConnectionException $exception) {
+            $image = '';
+        }
 
-        Storage::disk('qr')->put($path, $scimg);
+        if (str_starts_with($image, "\xFF\xD8\xFF")) {
+            Storage::disk('qr')->put($path, $image);
+        } else {
+            // A previous draft may have a different amount. Manual transfer details remain available.
+            Storage::disk('qr')->delete($path);
+        }
 
         return view('front.checkout.payment.bank', compact('data'));
     }

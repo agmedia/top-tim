@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
  */
 class Seo
 {
+    public const SITE_TITLE = 'Top Tim - Better way to stay in the game';
 
 
     /**
@@ -24,7 +25,7 @@ class Seo
     public static function getProductData(Product $product): array
     {
         return [
-            'title'       => rtrim($product->name) . ' | Top Tim - Better way to stay in the game',
+            'title'       => rtrim($product->name) . ' | ' . self::SITE_TITLE,
             'description' => rtrim($product->name) . ' - ' . (isset($product->meta_description) ? $product->meta_description : '')
         ];
     }

@@ -1,26 +1,5 @@
 <div>
-    <div class="steps steps-dark pt-2 pb-3 mb-4">
-        <a class="step-item active" href="{{ route('kosarica') }}">
-            <div class="step-progress"><span class="step-count">1</span></div>
-            <div class="step-label"><i class="ci-cart"></i>{{ __('front/cart.kosarica') }}</div>
-        </a>
-        <a class="step-item @if($step == 'podaci') current @endif @if(in_array($step, ['podaci', 'dostava', 'placanje'])) active @endif" wire:click="changeStep('podaci')" href="javascript:void(0);">
-            <div class="step-progress"><span class="step-count">2</span></div>
-            <div class="step-label"><i class="ci-user-circle"></i>{{ __('front/cart.podaci') }}</div>
-        </a>
-        <a class="step-item @if($step == 'dostava') current @endif @if(in_array($step, ['dostava', 'placanje'])) active @endif" wire:click="changeStep('dostava')" href="javascript:void(0);">
-            <div class="step-progress"><span class="step-count">3</span></div>
-            <div class="step-label"><i class="ci-package"></i>{{ __('front/cart.dostava') }}</div>
-        </a>
-        <a class="step-item @if($step == 'placanje') current @endif @if(in_array($step, ['placanje'])) active @endif" wire:click="changeStep('placanje')" href="javascript:void(0);">
-            <div class="step-progress"><span class="step-count">4</span></div>
-            <div class="step-label"><i class="ci-card"></i>{{ __('front/cart.placanje') }}</div>
-        </a>
-        <a class="step-item" href="{{ ($payment != '') ? route('pregled') : '#' }}">
-            <div class="step-progress"><span class="step-count">5</span></div>
-            <div class="step-label"><i class="ci-check-circle"></i>{{ __('front/cart.pregledaj') }}</div>
-        </a>
-    </div>
+    @include('front.checkout.steps', ['current' => ['podaci' => 2, 'dostava' => 3, 'placanje' => 4][$step] ?? 2, 'live' => true, 'canReview' => $step === 'placanje' && $payment !== ''])
 
     @if ( ! empty($gdl) && ! $gdl_shipping && ! $gdl_payment && $gdl_event)
         @section('google_data_layer')

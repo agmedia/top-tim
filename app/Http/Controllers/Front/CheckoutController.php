@@ -138,7 +138,7 @@ class CheckoutController extends FrontBaseController
             if (! $stored || $stored->payment_code !== 'wspay' || ! $order->finish($request)) {
                 return redirect()->route('checkout.error');
             }
-            CheckoutSession::setOrder($stored);
+            session()->flash('checkout.returned_id', $stored->id);
             return redirect()->route('checkout.success');
         }
 
@@ -161,6 +161,10 @@ class CheckoutController extends FrontBaseController
             abort(404);
         }
 
+        if ($stored->payment_code === 'bank' || ($stored->payment_code === 'mypos' && $request->has('mypos_checkout'))) {
+            $request->validate(['terms' => 'accepted'], ['terms.accepted' => __('front/cart.morate_se_sloziti')]);
+        }
+
         if ($request->has('mypos_checkout')) {
             if ($stored->payment_code !== 'mypos' || ! in_array((int) $stored->order_status_id, [
                 config('settings.order.status.unfinished'), config('settings.order.status.declined'),
@@ -168,8 +172,12 @@ class CheckoutController extends FrontBaseController
                 abort(403);
             }
             $this->validateSelectedMethods($stored);
-            (new MyPos($stored))->process();
-            return redirect()->route('checkout.error');
+            try {
+                return (new MyPos($stored))->process();
+            } catch (\Mypos\IPC\IPC_Exception $exception) {
+                Log::warning('Could not open myPOS checkout', ['order_id' => $stored->id, 'reason' => $exception->getMessage()]);
+                return redirect()->route('checkout.error');
+            }
         }
 
         // Online receipts are processed by their authenticated gateway handlers only.
@@ -192,28 +200,24 @@ class CheckoutController extends FrontBaseController
      */
     public function success(Request $request)
     {
-        Log::info('success(Request $request)');
-        Log::info($request->toArray());
-
-        $data['order'] = CheckoutSession::getOrder();
-
-        Log::info('CheckoutSession::getOrder()');
-        Log::info(CheckoutSession::getOrder());
-
-        if ( ! $data['order']) {
+        $checkoutOrder = CheckoutSession::getOrder();
+        $id = session()->pull('checkout.returned_id') ?? $checkoutOrder['id'] ?? session('checkout.receipt_id');
+        if (! $id) {
             return redirect()->route('index');
         }
 
-        $order_data = $this->resolveFinishedOrder($data['order']['id']);
-
-        if (isset($order_data['order'])) {
-            $data['order'] = $order_data['order'];
-            $data['google_tag_manager'] = $order_data['google_tag_manager'];
-
-            return view('front.checkout.success', compact('data'));
+        $data = $this->resolveFinishedOrder($id);
+        if (! $data) {
+            return redirect()->route('kosarica');
         }
 
-        return redirect()->route('kosarica');
+        if ($checkoutOrder && (int) $checkoutOrder['id'] === (int) $id) {
+            $this->forgetCheckoutCache();
+            $this->shoppingCart()->flush()->resolveDB();
+        }
+        session(['checkout.receipt_id' => $id]);
+
+        return view('front.checkout.success', compact('data'));
     }
 
 
@@ -229,7 +233,7 @@ class CheckoutController extends FrontBaseController
             abort(403);
         }
 
-        CheckoutSession::setOrder($order);
+        session()->flash('checkout.returned_id', $order->id);
         return redirect()->route('checkout.success');
     }
 
@@ -283,9 +287,6 @@ class CheckoutController extends FrontBaseController
 
         // Rendering a return page never changes payment status, inventory or sends mail.
         $data['order'] = $order;
-        $this->forgetCheckoutCache();
-        $this->shoppingCart()->flush()->resolveDB();
-
         $data['google_tag_manager'] = TagManager::getGoogleSuccessDataLayer($order);
 
         return $data;

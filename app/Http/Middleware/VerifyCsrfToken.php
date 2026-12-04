@@ -15,6 +15,12 @@ class VerifyCsrfToken extends Middleware
         //
         'mypos/notify',
         'mypos/cancel',
-        'mypos/uspjeh'
+        'mypos/uspjeh',
+        'en/mypos/notify',
+        'en/mypos/cancel',
+        'en/mypos/uspjeh',
+        'hr/mypos/notify',
+        'hr/mypos/cancel',
+        'hr/mypos/uspjeh',
     ];
 }

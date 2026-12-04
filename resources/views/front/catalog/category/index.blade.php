@@ -4,17 +4,17 @@
 
 @if (isset($group) && $group)
     @if ($group && ! $cat && ! $subcat)
-        @section ( 'title',  \Illuminate\Support\Str::ucfirst($group). ' - Top Tim - Better way to stay in the gam' )
+        @section('title', \Illuminate\Support\Str::ucfirst($group) . ' - ' . \App\Models\Seo::SITE_TITLE)
     @endif
     @if ($cat && ! $subcat)
-        @section ( 'title',  $cat->translation->title . ' - Top Tim - Better way to stay in the gam' )
-        @section ( 'description', $cat->translation->meta_description )
+        @section('title', $cat->translation->title . ' - ' . \App\Models\Seo::SITE_TITLE)
+        @section ( 'description', $cat->translation->meta_description ?? '' )
 
     @elseif ($cat && $subcat)
 
 
-        @section ( 'title', $subcat->translation->meta_title . ' - Top Tim - Better way to stay in the gam' )
-        @section ( 'description',  $subcat->translation->meta_description )
+        @section('title', ($subcat->translation->meta_title ?: $subcat->translation->title) . ' - ' . \App\Models\Seo::SITE_TITLE)
+        @section ( 'description',  $subcat->translation->meta_description ?? '' )
 
     @endif
 @endif

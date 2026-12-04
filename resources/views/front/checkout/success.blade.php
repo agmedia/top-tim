@@ -3,36 +3,46 @@
 @section('google_data_layer')
     @if (!empty($data['google_tag_manager']))
         <script>
-            window.dataLayer = window.dataLayer || [];
-            // GA4 preporuka: reset ecommerce prije novog eventa
-            window.dataLayer.push({ ecommerce: null });
-
-            // $data['google_tag_manager'] = TagManager::getGoogleSuccessDataLayer($order)
-            window.dataLayer.push(@json($data['google_tag_manager']));
+            (() => {
+                const purchase = @json($data['google_tag_manager']);
+                const key = 'ga4-purchase-' + purchase.ecommerce.transaction_id;
+                try {
+                    if (sessionStorage.getItem(key)) return;
+                } catch (error) {}
+                window.dataLayer = window.dataLayer || [];
+                window.dataLayer.push({ ecommerce: null });
+                window.dataLayer.push(purchase);
+                try {
+                    sessionStorage.setItem(key, '1');
+                } catch (error) {}
+            })();
         </script>
     @endif
 @endsection
 
 @section('content')
     <div class="pb-5 mb-sm-4">
+        @include('front.checkout.steps', ['current' => 6])
         <div class="pt-0">
             <div class="card py-3 mt-sm-3">
                 <div class="card-body text-center">
                     <h2 class="h4 pb-3">{{ __('front/cart.vasa_narudzba_txt') }}</h2>
 
+                    <p>{{ __('front/cart.narudzba_broj') }} {{ $data['order']->id }}</p>
                     @if($data['order']['payment_code'] == 'bank')
-                        <p>{{ __('front/cart.sb1') }}</p>
                         <p>{{ __('front/cart.sb4') }}</p>
                         <p>{{ __('front/cart.sb5') }}</p>
                         <p>
                             {{ __('front/cart.sb6') }}
                             {{ number_format($data['order']['total'], 2, '.', '') }} €
                             <br>
-                            {{ __('front/cart.sb7') }}: HR7023900011101520911 <br>
-                            {{ __('front/cart.sb8') }}: {{ $data['order']['id'] }}-{{ date('ym') }}
+                            {{ __('front/cart.sb7') }}: {{ config('storefront.bank.iban') }} <br>
+                            {{ __('front/cart.sb8') }}: {{ $data['order']->id }}-{{ $data['order']->created_at->format('ym') }}
                         </p>
-                        <p>{{ __('front/cart.sb9') }}</p>
-                        <p><img src="{{ asset('media/img/qr/'.$data['order']['id']) }}.jpg" alt="QR"></p>
+                        @if (\Illuminate\Support\Facades\Storage::disk('qr')->exists($data['order']->id . '.jpg'))
+                            <p>{{ __('front/cart.sb9') }}</p>
+                            <p><img src="{{ asset('media/img/qr/'.$data['order']->id.'.jpg') }}" alt="{{ __('front/cart.sb9') }}"></p>
+                        @endif
                     @else
                         <p class="fs-sm mb-2">{{ __('front/cart.se1') }}</p>
                         <p class="fs-sm">{{ __('front/cart.se2') }}</p>

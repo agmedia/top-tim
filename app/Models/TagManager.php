@@ -123,9 +123,18 @@ class TagManager
         $shipping = 0.0;
         $tax      = 0.0;
 
-        foreach ($order->products as $product) {
-            $qty = (int) ($product->quantity ?? 1);
-            $products[] = static::getGoogleProductDataLayer($product->real, $qty);
+        foreach ($order->products as $line) {
+            $catalogProduct = $line->real;
+            $products[] = [
+                'item_id'        => $line->sku ?: (string) $line->product_id,
+                'item_name'      => $line->name,
+                'price'          => static::fmt((float) $line->price),
+                'currency'       => 'EUR',
+                'discount'       => static::fmt(max(0, (float) $line->org_price - (float) $line->price)),
+                'item_category'  => $catalogProduct?->category()?->translation?->title ?? '',
+                'item_category2' => $catalogProduct?->subcategory()?->translation?->title ?? '',
+                'quantity'       => (int) $line->quantity,
+            ];
         }
 
         foreach ($order->totals()->get() as $total) {

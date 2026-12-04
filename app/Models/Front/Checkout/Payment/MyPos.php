@@ -68,7 +68,7 @@ class MyPos
 
 
     /**
-     * @return void
+     * @return \Illuminate\Contracts\View\View
      * @throws \Illuminate\Contracts\Filesystem\FileNotFoundException
      * @throws IPC_Exception
      */
@@ -136,12 +136,8 @@ class MyPos
         $purchase->setPaymentParametersRequired(Purchase::PURCHASE_TYPE_SIMPLIFIED_PAYMENT_PAGE);
         $purchase->setPaymentMethod(Purchase::PAYMENT_METHOD_BOTH);
 
-        try {
-            $purchase->process();
-        } catch (IPC_Exception $e) {
-            Log::info('Process MyPos order exception');
-            Log::info($e->getMessage());
-        }
+        $purchase->process(false);
+        return view('front.checkout.payment.mypos-redirect', $purchase->getFormParameters());
     }
 
 

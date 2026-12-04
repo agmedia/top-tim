@@ -39,28 +39,7 @@
     <div class="row">
 
         <section class="col-lg-8">
-            <div class="steps steps-dark pt-2 pb-3 mb-2">
-                <a class="step-item current active" href="{{ route('kosarica') }}">
-                    <div class="step-progress"><span class="step-count">1</span></div>
-                    <div class="step-label"><i class="ci-cart"></i>{{ __('front/cart.kosarica') }}</div>
-                </a>
-                <a class="step-item" href="{{ route('naplata', ['step' => 'podaci']) }}">
-                    <div class="step-progress"><span class="step-count">2</span></div>
-                    <div class="step-label"><i class="ci-user-circle"></i>{{ __('front/cart.podaci') }}</div>
-                </a>
-                <a class="step-item" href="{{ route('naplata', ['step' => 'dostava']) }}">
-                    <div class="step-progress"><span class="step-count">3</span></div>
-                    <div class="step-label"><i class="ci-package"></i>{{ __('front/cart.dostava') }}</div>
-                </a>
-                <a class="step-item" href="{{ route('naplata', ['step' => 'placanje']) }}">
-                    <div class="step-progress"><span class="step-count">4</span></div>
-                    <div class="step-label"><i class="ci-card"></i>{{ __('front/cart.placanje') }}</div>
-                </a>
-                <a class="step-item" href="{{ route('pregled') }}">
-                    <div class="step-progress"><span class="step-count">5</span></div>
-                    <div class="step-label"><i class="ci-check-circle"></i>{{ __('front/cart.pregledaj') }}</div>
-                </a>
-            </div>
+            @include('front.checkout.steps', ['current' => 1])
             <div class="rounded-3 p-4 mt-3" style="border: 1px solid rgb(218, 225, 231); background-color: rgb(255, 255, 255) !important;">
             <cart-view continueurl="{{ \Illuminate\Support\Facades\URL::previous() }}" checkouturl="{{ route('naplata') }}" freeship="{{ config('settings.free_shipping') }}"></cart-view>
             </div>

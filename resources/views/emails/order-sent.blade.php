@@ -34,14 +34,14 @@
                     <p style="font-size:12px">{{ __('front/cart.sb6') }}  {{number_format($order->total, 2)}} €</p>
 
 
-                    <p style="font-size:12px"> {{ __('front/cart.sb7') }}:  HR7023900011101520911 <br>
-                        {{ __('front/cart.sb8') }}: {{ $order->id }}-{{date('ym')}}</p>
+                    <p style="font-size:12px"> {{ __('front/cart.sb7') }}:  {{ config('storefront.bank.iban') }} <br>
+                        {{ __('front/cart.sb8') }}: {{ $order->id }}-{{ $order->created_at->format('ym') }}</p>
 
 
-                    <p style="font-size:12px">{{ __('front/cart.sb9') }}</p>
-
-                    <p><img src="{{ asset('media/img/qr/'.$order->id) }}.jpg" style="max-width:80%; border:1px solid #ccc; height:auto"></p>
-
+                    @if (\Illuminate\Support\Facades\Storage::disk('qr')->exists($order->id . '.jpg'))
+                        <p style="font-size:12px">{{ __('front/cart.sb9') }}</p>
+                        <p><img src="{{ asset('media/img/qr/'.$order->id) }}.jpg" style="max-width:80%; border:1px solid #ccc; height:auto"></p>
+                    @endif
                 @elseif ($order->payment_code == 'cod')
                     <b>{{ __('front/cart.cod') }}</b>
                     <p style="font-size:12px">{{ __('front/cart.sb1') }} {{ $order->id }} {{ __('front/cart.sb2') }}.</p>

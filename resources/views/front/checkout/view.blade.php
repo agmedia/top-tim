@@ -30,28 +30,7 @@
                 <div class="row">
 
                     <section class="col-lg-12">
-                        <div class="steps steps-dark pt-2 pb-3 mb-2">
-                            <a class="step-item active" href="{{ route('kosarica') }}">
-                                <div class="step-progress"><span class="step-count">1</span></div>
-                                <div class="step-label"><i class="ci-cart"></i>{{ __('front/cart.kosarica') }}</div>
-                            </a>
-                            <a class="step-item active" href="{{ route('naplata', ['step' => 'podaci']) }}">
-                                <div class="step-progress"><span class="step-count">2</span></div>
-                                <div class="step-label"><i class="ci-user-circle"></i>{{ __('front/cart.podaci') }}</div>
-                            </a>
-                            <a class="step-item active" href="{{ route('naplata', ['step' => 'dostava']) }}">
-                                <div class="step-progress"><span class="step-count">3</span></div>
-                                <div class="step-label"><i class="ci-package"></i>{{ __('front/cart.dostava') }}</div>
-                            </a>
-                            <a class="step-item active" href="{{ route('naplata', ['step' => 'placanje']) }}">
-                                <div class="step-progress"><span class="step-count">4</span></div>
-                                <div class="step-label"><i class="ci-card"></i>{{ __('front/cart.placanje') }}</div>
-                            </a>
-                            <a class="step-item current active" href="{{ route('pregled') }}">
-                                <div class="step-progress"><span class="step-count">5</span></div>
-                                <div class="step-label"><i class="ci-check-circle"></i>{{ __('front/cart.pregledaj') }}</div>
-                            </a>
-                        </div>
+                        @include('front.checkout.steps', ['current' => 5])
                     </section>
 
                 </div>
@@ -119,19 +98,13 @@
                     </div>
                 </div>
                 </div>
-                <div class="d-none d-lg-flex pt-0 mt-3">
-                    {!! $data['payment_form'] !!}
-                </div>
-
             </section>
 
             <aside class="col-lg-4 pt-4 pt-lg-0 mb-3 ps-xl-5 d-block">
                 <cart-view-aside route="pregled" continueurl="{{ route('index') }}" checkouturl="/"></cart-view-aside>
             </aside>
-        </div>
-
-        <div class="row d-lg-none">
-            <div class="col-lg-8">
+            <div class="col-lg-8 mt-3">
+                @error('terms') <p class="text-danger" role="alert">{{ $message }}</p> @enderror
                 {!! $data['payment_form'] !!}
             </div>
         </div>

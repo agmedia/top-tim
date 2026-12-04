@@ -1,5 +1,7 @@
 @extends('front.layouts.app')
 
+@section('title', __('front/cart.kontakt') . ' - ' . \App\Models\Seo::SITE_TITLE)
+
 @push('meta_tags')
     <link rel="canonical" href="{{ route('kontakt') }}" />
 @endpush
