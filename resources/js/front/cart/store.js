@@ -1,4 +1,4 @@
-/* */
+import { createStore } from 'vuex';
 let storage_cart = {
     name: 'pk_cart',
     cart: { count: 0 }
@@ -227,57 +227,27 @@ class AgService {
      * @returns {string}
      */
     formatMainPrice(price) {
-
-        if (!store.state.settings) {
-            this.getSettings().then((response) => {
-                return this.resolvePrice(response['currency.list'], price);
-            });
-
-        } else {
-            return this.resolvePrice(store.state.settings['currency.list'], price);
-        }
+        return this.resolvePrice(price, true);
     }
 
-
-    resolvePrice(currency_list, price, main = true) {
-        let list = currency_list;
-        let main_currency = {};
-
-        list.forEach((item) => {
-            if (main) {
-                if (item.main) {
-                    main_currency = item;
-                }
-            } else {
-                if ( ! item.main) {
-                    main_currency = item;
-                    return;
-                }
-            }
-
-        });
-
-        let left = main_currency.symbol_left ? main_currency.symbol_left + '' : '';
-        let right = main_currency.symbol_right ? '' + main_currency.symbol_right : '';
-
-        return left + Number(price * main_currency.value).toFixed(main_currency.decimal_places) + right;
-    }
-
-    /**
-     * Returns HR formated price string.
-     *
-     * @param price
-     * @returns {string}
-     */
     formatSecondaryPrice(price) {
-        if (!store.state.settings) {
-            this.getSettings().then((response) => {
-                return this.resolvePrice(response['currency.list'], price, false);
-            });
+        return this.resolvePrice(price, false);
+    }
 
-        } else {
-            return this.resolvePrice(store.state.settings['currency.list'], price, false);
+    resolvePrice(price, main) {
+        if (price == null || !Number.isFinite(Number(price))) return '';
+        const currencies = store.state.settings?.['currency.list'] || [];
+        const currency = currencies.find(item =>
+            Number(item.main) === Number(main) && (item.status == null || Number(item.status) === 1)
+        );
+        if (!currency) {
+            return main ? Number(price).toLocaleString('hr-HR', {style: 'currency', currency: 'EUR'}) : '';
         }
+        const amount = (Number(price) * Number(currency.value)).toLocaleString('hr-HR', {
+            minimumFractionDigits: Number(currency.decimal_places),
+            maximumFractionDigits: Number(currency.decimal_places),
+        });
+        return (currency.symbol_left || '') + amount + (currency.symbol_right || '');
     }
 
     /**
@@ -351,7 +321,7 @@ class AgStorage {
 }
 
 /**/
-let store = {
+const store = createStore({
     state: {
         storage: new AgStorage(),
         service: new AgService(),
@@ -522,13 +492,14 @@ let store = {
          * @returns {*}
          */
         setCart(state) {
-            return state.cart = state.service.getCart().then(cart => {
+            return state.service.getCart().then(cart => {
+                if (!cart) return;
                 state.cart = cart;
 
                 return state.storage.setCart(cart);
             });
         }
     },
-};
+});
 
 export default store;

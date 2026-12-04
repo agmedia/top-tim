@@ -88,7 +88,7 @@ test('built cart shows the server price and original price without waiting for c
     const errors = [];
     const virtualConsole = new VirtualConsole();
     virtualConsole.on('error', error => errors.push(String(error)));
-    const dom = new JSDOM('<div id="agapp"><cart-view freeship="1000"></cart-view></div>', {
+    const dom = new JSDOM('<div id="agapp"><cart-view freeship="1000"></cart-view><cart-view-aside route="pregled"></cart-view-aside></div>', {
         url: 'https://shop.test/kosarica', runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole,
     });
     const {window} = dom;
@@ -104,9 +104,17 @@ test('built cart shows the server price and original price without waiting for c
         const store = window.document.querySelector('#agapp').__vue_app__.config.globalProperties.$store;
         const item = {id: 1, name: 'Majica', quantity: 10, price: 100, price_text: '90,00 €', conditions: [],
             associatedModel: {quantity: 100}, attributes: {path: 'product', slika: '', options: {}, unit_price: 90, original_price_text: '100,00 €', quantity_discount: 10}};
-        store.state.cart = {count: 10, total: 900, items: {1: item}};
+        store.state.cart = {count: 10, subtotal: 900, total: 905.99, items: {1: item},
+            detail_con: [{name: 'Dostava', value: 5.99}]};
         await until(() => window.document.querySelector('s'));
         assert.match(window.document.querySelector('.fs-lg.text-primary').textContent, /90,00/);
+        const total = () => window.document.querySelector('h3.fw-bold.text-primary').textContent;
+        assert.match(total(), /905,99\s*€/);
+        assert.match(window.document.body.textContent, /Dostava\s*5,99\s*€/);
+        store.state.settings = {'currency.list': [{main: true, value: 1, decimal_places: 2, symbol_right: ' EUR'}]};
+        await until(() => /905,99 EUR/.test(total()));
+        store.state.settings = null;
+        await until(() => /905,99\s*€/.test(total()));
         assert.match(window.document.querySelector('s').textContent, /100,00/);
         assert.match(window.document.body.textContent, /Vaš količinski popust: 10 %/);
         store.state.cart = {count: 9, total: 900, items: {1: {...item, quantity: 9, price_text: '100,00 €',

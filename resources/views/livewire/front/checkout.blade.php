@@ -1,5 +1,5 @@
 <div>
-    @include('front.checkout.steps', ['current' => ['podaci' => 2, 'dostava' => 3, 'placanje' => 4][$step] ?? 2, 'live' => true, 'canReview' => $step === 'placanje' && $payment !== ''])
+    @include('front.checkout.steps', ['current' => ['podaci' => 2, 'dostava' => 3, 'placanje' => 4][$step] ?? 2, 'live' => true, 'canReview' => $step === 'placanje'])
 
     @if ( ! empty($gdl) && ! $gdl_shipping && ! $gdl_payment && $gdl_event)
         @section('google_data_layer')
@@ -255,14 +255,16 @@
 
                 <tbody>
                 @foreach ($paymentMethods as $p_method)
-                    <tr wire:click="selectPayment('{{ $p_method->code }}')" style="cursor: pointer;">
+                    <tr>
                         <td>
-                            <div class="form-check mb-2  ">
-                                <input class="form-check-input" type="radio" value="{{ $p_method->code }}" wire:model="payment">
-                                <label class="form-check-label" for="courier"></label>
-                            </div>
+                            <input class="form-check-input" type="radio" name="checkout-payment" id="checkout-payment-{{ $p_method->code }}" value="{{ $p_method->code }}" wire:model.defer="payment">
                         </td>
-                        <td class="align-middle"><span class="text-dark fw-medium">{{ $p_method->title->{current_locale()} }}</span><br><span class="text-muted">{{ $p_method->data->short_description->{current_locale()} }}</span></td>
+                        <td class="align-middle">
+                            <label class="d-block mb-0" for="checkout-payment-{{ $p_method->code }}" style="cursor: pointer">
+                                <span class="text-dark fw-medium">{{ $p_method->title->{current_locale()} }}</span><br>
+                                <span class="text-muted">{{ $p_method->data->short_description->{current_locale()} }}</span>
+                            </label>
+                        </td>
                     </tr>
                 @endforeach
                 </tbody>
@@ -272,7 +274,7 @@
         </div>
         <div class=" d-flex pt-4 mt-3">
             <div class="w-50 pe-3"><a class="btn btn-outline-primary d-block w-100" wire:click="changeStep('dostava')" href="javascript:void(0);"><i class="ci-arrow-left mt-sm-0 me-1"></i><span class="d-none d-sm-inline">{{ __('front/cart.povratak_na_odabir_dostave') }}</span><span class="d-inline d-sm-none">{{ __('front/cart.povratak') }}</span></a></div>
-            <div class="w-50 ps-2"><a class="btn btn-primary d-block w-100" href="{{ ($payment != '') ? route('pregled') : '#' }}"><span class="d-none d-sm-inline">{{ __('front/cart.pregledajte_narudzbu') }}</span><span class="d-inline d-sm-none">{{ __('front/cart.nastavi') }}</span><i class="ci-arrow-right mt-sm-0 ms-1"></i></a></div>
+            <div class="w-50 ps-2"><button type="button" class="btn btn-primary d-block w-100" wire:click="reviewOrder" wire:loading.attr="disabled"><span class="d-none d-sm-inline">{{ __('front/cart.pregledajte_narudzbu') }}</span><span class="d-inline d-sm-none">{{ __('front/cart.nastavi') }}</span><i class="ci-arrow-right mt-sm-0 ms-1"></i></button></div>
         </div>
     @endif
 

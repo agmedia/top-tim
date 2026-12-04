@@ -281,6 +281,7 @@ class Checkout extends Component
         $this->checkShipping($shipping);
 
         CheckoutSession::setShipping($shipping);
+        $this->dispatch('checkout-shipping-updated');
 
        // return redirect()->route('naplata', ['step' => 'dostava']);
     }
@@ -301,6 +302,14 @@ class Checkout extends Component
         CheckoutSession::setPayment($payment);
     }
 
+
+    public function reviewOrder()
+    {
+        $this->validate($this->payment_rules);
+        $this->selectPayment($this->payment);
+
+        return redirect()->route('pregled');
+    }
 
     /**
      * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View

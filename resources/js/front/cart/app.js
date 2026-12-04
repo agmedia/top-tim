@@ -1,6 +1,5 @@
 import './bootstrap';
 import { createSiteApp } from '../../create-vue-app';
-import { createStore } from 'vuex';
 import { createRouter, createWebHistory } from 'vue-router';
 import VueSweetalert2 from 'vue-sweetalert2';
 import Swal from 'sweetalert2';
@@ -24,10 +23,13 @@ const router = createRouter({
     routes: [{ path: '/:pathMatch(.*)*', component: { render: () => null } }],
 });
 app.use(router);
-app.use(createStore(store));
+app.use(store);
 app.use(VueSweetalert2);
 router.isReady().then(() => {
-    if (document.querySelector('#agapp')) app.mount('#agapp');
+    if (document.querySelector('#agapp')) {
+        window.addEventListener('checkout-shipping-updated', () => store.dispatch('getCart'));
+        app.mount('#agapp');
+    }
 });
 
 const toast = (icon, timer) => Swal.mixin({

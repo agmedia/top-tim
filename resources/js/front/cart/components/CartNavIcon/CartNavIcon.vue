@@ -49,6 +49,7 @@
         },
         //
         mounted() {
+            this.$store.dispatch('getSettings');
             this.checkCart();
 
             if (window.location.pathname == '/kosarica/success') {
@@ -73,8 +74,6 @@
                 let cart = this.$store.state.storage.getCart();
 
                 if(cart) {
-
-                    this.$store.dispatch('getSettings');
 
                     if (!cart) {
                         return this.$store.dispatch('getCart');

@@ -60,9 +60,10 @@ class StorefrontCheckoutTest extends TestCase
             ->set('address.address', 'Testna 1')->set('address.city', 'Šibenik')->set('address.zip', '22000')
             ->call('changeStep', 'dostava')->assertSet('step', 'dostava')
             ->call('selectShipping', 'flat')->call('changeStep', 'placanje')->assertSet('step', 'placanje')
-            ->call('selectPayment', $method)->assertHasNoErrors();
+            ->set('payment', $method)->call('reviewOrder')->assertHasNoErrors()->assertRedirect(route('pregled'));
 
         $review = $this->get(route('pregled'))->assertOk()->assertSeeText('Dovršeno');
+        $review->assertSeeText($method === 'bank' ? 'Potvrdi narudžbu' : 'Nastavi na plaćanje karticom');
         $this->assertSame(1, substr_count($review->getContent(), 'id="checkout-terms"'));
         $id = DB::table('orders')->value('id');
         $this->assertDatabaseHas('orders', ['id' => $id, 'total' => 13.79, 'payment_code' => $method, 'order_status_id' => 8]);

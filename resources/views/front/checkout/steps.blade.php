@@ -14,6 +14,7 @@
         <a @class(['step-item', 'active' => $number <= $current, 'current' => $number === $current])
            @if ($number === $current) aria-current="step" @endif
            @if ($current < 6 && $url && ($number !== 5 || ($canReview ?? true))) href="{{ $url }}" @endif
+           @if (($live ?? false) && $number === 5 && ($canReview ?? false)) wire:click.prevent="reviewOrder" @endif
            @if (($live ?? false) && $number >= 2 && $number <= 4) wire:click.prevent="changeStep('{{ $label }}')" @endif>
             <div class="step-progress"><span class="step-count">{{ $number }}</span></div>
             <div class="step-label"><i class="ci-{{ $icon }}" aria-hidden="true"></i>{{ __('front/cart.' . $label) }}</div>

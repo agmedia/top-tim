@@ -281,17 +281,10 @@ export default {
          *
          */
         getCouponPrice() {
-            let cart = this.$store.state.storage.getCart();
-
-            if (cart) {
-                let total = 0;
-
-                for (const key in cart.items) {
-                    total = total + (cart.items[key].price * cart.items[key].quantity);
-                }
-
-                return total;
-            }
+            const cart = this.$store.state.cart;
+            if (!cart?.items) return cart?.subtotal;
+            const total = Object.values(cart.items).reduce((sum, item) => sum + item.price * item.quantity, 0);
+            return Number(total.toFixed(2));
         },
 
         /**
