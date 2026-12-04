@@ -83,7 +83,8 @@ class CheckoutController extends FrontBaseController
         }
 
         CheckoutSession::setPayment($selection);
-        return redirect()->route('pregled');
+        // Render from this request so an overlapping cart refresh cannot replace the submitted choice.
+        return $this->view($request);
     }
 
 

@@ -63,9 +63,8 @@ class StorefrontCheckoutTest extends TestCase
             ->call('selectPayment', $method === 'bank' ? 'mypos' : 'bank')->assertHasNoErrors()
             ->assertSeeHtml('id="checkout-payment-choice"');
         $this->post(route('pregled'), ['payment' => 'invalid'])->assertSessionHasErrors('payment');
-        $this->post(route('pregled'), ['payment' => $method])->assertRedirect(route('pregled'));
-
-        $review = $this->get(route('pregled'))->assertOk()->assertSeeText('Dovršeno');
+        $review = $this->post(route('pregled'), ['payment' => $method])->assertOk()->assertSeeText('Dovršeno');
+        $this->get(route('pregled'))->assertOk()->assertSeeText('Dovršeno');
         $review->assertSeeText($method === 'bank' ? 'Potvrdi narudžbu' : 'Nastavi na plaćanje karticom');
         $this->assertSame(1, substr_count($review->getContent(), 'id="checkout-terms"'));
         $id = DB::table('orders')->value('id');

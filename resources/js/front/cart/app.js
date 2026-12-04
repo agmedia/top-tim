@@ -28,7 +28,13 @@ app.use(VueSweetalert2);
 router.isReady().then(() => {
     if (document.querySelector('#agapp')) {
         window.addEventListener('checkout-shipping-updated', () => store.dispatch('getCart'));
+        // Mounting the Vue app replaces the server-rendered inputs.
+        const selectedPayment = document.querySelector('#checkout-payment-choice input:checked');
         app.mount('#agapp');
+        if (selectedPayment) {
+            const radio = document.getElementById(selectedPayment.id);
+            if (radio) radio.checked = true;
+        }
     }
 });
 
